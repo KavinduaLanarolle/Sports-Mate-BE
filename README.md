@@ -19,7 +19,7 @@ php artisan serve                        # http://localhost:8000
 php artisan schedule:work                # releases unpaid holds every minute (use cron in production)
 ```
 
-- Player site: http://localhost:8000
+- Player site: http://localhost:8000 (landing), `/book`, `/map`, `/owners`
 - Admin: http://localhost:8000/admin — seeded login `admin@sportsmate.lk` / the `ADMIN_PASSWORD` in `.env` (defaults to `password`; change it). Create more admins with `php artisan sportsmate:admin you@example.com`.
 - Tests: `php artisan test`
 
@@ -34,6 +34,17 @@ See the Sports-Mate-FE repo.
 3. **Review & pay** – summary, repeat-weekly switch (books 4 weeks, skipping taken weeks), wallet applied first, phone + SMS code sign-in only here.
 
 Placing a booking holds the slot for 10 minutes while the player pays. Player-facing states are **Confirmed**, **Waiting for venue** (venues that approve by hand), **Playing now** (derived from the clock) and **Cancelled**. Cancelling before the venue's free-cancel time refunds in full, after it refunds half, and refunds go to the Sports Mate Wallet instantly. A venue cancellation always refunds in full.
+
+## Court map
+
+Every sports court in Sri Lanka on one map (`/map`, API `GET /map`), so players have a reason to come before every venue is a partner.
+
+- **Red pins** are partner venues: bookable on Sports Mate.
+- **White pins** are other courts (`listings` table) with phone and website when known, and a "Own this court? Claim it" link to `/owners`.
+- Courts come from **OpenStreetMap** (© OpenStreetMap contributors, ODbL; attribution is shown on the map and in the footer): named sports centres, sports halls, stadiums and pitches with a sport we show, excluding private ones. `php artisan sportsmate:import-courts` fetches them from the Overpass API (`OVERPASS_URL`). The scheduler imports within an hour of the first deploy and refreshes every Monday; admins can also press **Refresh from OpenStreetMap** under Admin → Court map.
+- Admin → Court map: hide anything that isn't a real court, and link a listing to its partner venue once the owner joins (it then shows once, as a red pin).
+- Owners send a claim or a new court from `/owners` (or `POST /claims`); they appear under Admin → Owner requests.
+- Tiles: OpenStreetMap's standard tiles by default (`MAP_TILE_URL`, `MAP_TILE_ATTRIBUTION`). They are free for light use under the [OSM tile policy](https://operations.osmfoundation.org/policies/tiles/); switch to a tile provider's free plan if traffic grows. Leaflet and Leaflet.markercluster are vendored in `public/vendor/leaflet`.
 
 ## Payments
 
@@ -69,6 +80,8 @@ Key pieces:
 | GET | `/venues?sport=&date=&lat=&lng=&q=` | – |
 | GET | `/venues/{slug}` | – |
 | GET | `/venues/{slug}/availability?date=&sport=` | – |
+| GET | `/map?sport=&q=` → partner venues and listed courts | – |
+| POST | `/claims` `{venue_name, owner_name, phone, listing_id?, area?, sports?, email?, message?}` | – |
 | POST | `/auth/code` `{phone}` | – |
 | POST | `/auth/verify` `{phone, code, name?}` → `{token, user}` | – |
 | GET/PATCH | `/me` | Bearer |
