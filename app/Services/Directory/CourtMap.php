@@ -48,6 +48,7 @@ class CourtMap
                     'phone' => $v->phone,
                     'website' => null,
                     'slug' => $v->slug,
+                    'booking_sports' => $courts->map(fn ($c) => $c->sport?->slug)->filter()->unique()->values()->all(),
                     'url' => route('venue', $v),
                 ];
             });
@@ -65,6 +66,7 @@ class CourtMap
                 'phone' => $l->phone,
                 'website' => $l->website,
                 'slug' => null,
+                'booking_sports' => [],
                 'url' => null,
                 'claim_url' => route('owners', ['listing' => $l->id]),
                 'source' => $l->source,

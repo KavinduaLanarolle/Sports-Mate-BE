@@ -58,6 +58,7 @@ class CourtMapTest extends TestCase
         $partner = collect($all)->firstWhere('name', 'Rajagiriya Arena');
         $this->assertSame('partner', $partner['kind']);
         $this->assertContains('football', $partner['sports']);
+        $this->assertContains('futsal', $partner['booking_sports']);
         $this->assertSame('listing', collect($all)->firstWhere('name', 'Shuttle Hall')['kind']);
 
         $football = collect($this->getJson('/api/v1/map?sport=football')->json('data'))->pluck('name');
