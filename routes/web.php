@@ -1,0 +1,60 @@
+<?php
+
+use App\Http\Controllers\Admin;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\BookController;
+use App\Http\Controllers\Web\GamesController;
+use Illuminate\Support\Facades\Route;
+
+// ---- Player web app ----
+Route::get('/', [BookController::class, 'home'])->name('home');
+Route::get('/venues/{venue}', [BookController::class, 'venue'])->name('venue');
+Route::get('/checkout', [BookController::class, 'checkout'])->name('checkout');
+
+Route::get('/signin', [AuthController::class, 'show'])->name('signin');
+Route::get('/login', fn () => redirect()->route('signin'))->name('login');
+Route::middleware('throttle:6,1')->group(function () {
+    Route::post('/signin/code', [AuthController::class, 'sendCode'])->name('signin.code');
+    Route::post('/signin/verify', [AuthController::class, 'verify'])->name('signin.verify');
+});
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+Route::middleware('auth')->group(function () {
+    Route::post('/bookings', [BookController::class, 'place'])->name('book.place');
+    Route::get('/games', [GamesController::class, 'index'])->name('games.index');
+    Route::get('/games/{booking}', [GamesController::class, 'show'])->name('games.show');
+    Route::post('/games/{booking}/cancel', [GamesController::class, 'cancel'])->name('games.cancel');
+    Route::get('/wallet', [GamesController::class, 'account'])->name('account');
+    Route::post('/wallet/profile', [GamesController::class, 'updateAccount'])->name('account.update');
+});
+
+// ---- Payments (hosted checkout, used by web and mobile) ----
+Route::get('/pay/{order}', [PaymentController::class, 'start'])->name('payments.start');
+Route::get('/pay/{order}/return', [PaymentController::class, 'return'])->name('payments.return');
+Route::post('/payments/notify/{provider}', [PaymentController::class, 'notify'])->name('payments.notify');
+Route::get('/pay/test/{order}', [PaymentController::class, 'fakeShow'])->name('payments.fake.show');
+Route::post('/pay/test', [PaymentController::class, 'fakeComplete'])->name('payments.fake.complete');
+
+// ---- Admin ----
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/login', [Admin\AuthController::class, 'show'])->name('login');
+    Route::post('/login', [Admin\AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.submit');
+    Route::post('/logout', [Admin\AuthController::class, 'logout'])->name('logout');
+
+    Route::middleware('admin')->group(function () {
+        Route::get('/', Admin\DashboardController::class)->name('dashboard');
+        Route::resource('venues', Admin\VenueController::class)->except('show');
+        Route::post('venues/{venue}/courts', [Admin\VenueController::class, 'storeCourt'])->name('courts.store');
+        Route::put('venues/{venue}/courts/{court}', [Admin\VenueController::class, 'updateCourt'])->name('courts.update');
+        Route::delete('venues/{venue}/courts/{court}', [Admin\VenueController::class, 'destroyCourt'])->name('courts.destroy');
+        Route::get('slots', [Admin\SlotController::class, 'index'])->name('slots');
+        Route::post('slots', [Admin\SlotController::class, 'store'])->name('slots.store');
+        Route::delete('slots/{block}', [Admin\SlotController::class, 'destroy'])->name('slots.destroy');
+        Route::get('bookings', [Admin\BookingController::class, 'index'])->name('bookings.index');
+        Route::get('bookings/{booking}', [Admin\BookingController::class, 'show'])->name('bookings.show');
+        Route::post('bookings/{booking}/approve', [Admin\BookingController::class, 'approve'])->name('bookings.approve');
+        Route::post('bookings/{booking}/cancel', [Admin\BookingController::class, 'cancel'])->name('bookings.cancel');
+        Route::resource('sports', Admin\SportController::class)->only(['index', 'store', 'update', 'destroy']);
+    });
+});

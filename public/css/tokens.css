@@ -1,0 +1,37 @@
+/* Generated from branding/tokens.json */
+:root {
+  --red: #D7192A;
+  --red-strong: #B0121F;
+  --red-text: #B0121F;
+  --red-soft: #FDE8EA;
+  --on-red: #FFFFFF;
+  --ink: #0B0B0C;
+  --ink-muted: #5B5F66;
+  --surface: #FFFFFF;
+  --surface-alt: #F4F4F5;
+  --surface-raised: #FFFFFF;
+  --black: #0B0B0C;
+  --on-black: #FFFFFF;
+  --line: #E2E3E6;
+  --line-strong: #8E9299;
+  --slot-booked: #ECECEE;
+  --slot-booked-ink: #5B5F66;
+  --success: #127A45;
+  --warning: #A15C00;
+  --focus: #0B0B0C;
+  --font-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-sans: Barlow, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --tap-min: 48px;
+  --slant: -8deg;
+  --shadow-bar: 0 -1px 0 #E2E3E6, 0 -8px 24px rgba(11,11,12,0.08);
+}

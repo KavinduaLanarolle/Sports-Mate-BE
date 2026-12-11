@@ -1,0 +1,80 @@
+# Sports Mate
+
+Book a sports court in Sri Lanka in three taps: find a court nearby, pick a time, pay.
+
+This repo (**Sports-Mate-BE**) is the Laravel 13 app: REST API (`/api/v1`), the player web app, and the admin panel (`/admin`). The Flutter app for Android and iOS is in **Sports-Mate-FE** and uses the same API.
+
+Branches: **`dev`** is where work lands; **`prod`** is the release branch. Merge `dev` → `prod` to release.
+
+## Quick start
+
+### Backend, web app and admin
+
+```sh
+composer install
+cp .env.example .env && php artisan key:generate
+touch database/database.sqlite          # or set DB_* for MySQL
+php artisan migrate --seed               # sample sports, venues and an admin
+php artisan serve                        # http://localhost:8000
+php artisan schedule:work                # releases unpaid holds every minute (use cron in production)
+```
+
+- Player site: http://localhost:8000
+- Admin: http://localhost:8000/admin — seeded login `admin@sportsmate.lk` / the `ADMIN_PASSWORD` in `.env` (defaults to `password`; change it). Create more admins with `php artisan sportsmate:admin you@example.com`.
+- Tests: `php artisan test`
+
+### Mobile
+
+See the Sports-Mate-FE repo.
+
+## How booking works
+
+1. **Find** – results first: venues for the chosen sport and day, each with its next open times.
+2. **Pick your time** – hourly slot grid; tap the next slot to extend (up to 4 hours). "Any free court" picks the cheapest court free for the whole range.
+3. **Review & pay** – summary, repeat-weekly switch (books 4 weeks, skipping taken weeks), wallet applied first, phone + SMS code sign-in only here.
+
+Placing a booking holds the slot for 10 minutes while the player pays. Player-facing states are **Confirmed**, **Waiting for venue** (venues that approve by hand), **Playing now** (derived from the clock) and **Cancelled**. Cancelling before the venue's free-cancel time refunds in full, after it refunds half, and refunds go to the Sports Mate Wallet instantly. A venue cancellation always refunds in full.
+
+## Payments
+
+Payments go through `App\Services\Payments\PaymentGateway`. Two drivers exist:
+
+- `fake` (default): a built-in test checkout page with Pay / Fail buttons. No money moves.
+- `payhere`: PayHere hosted checkout with hash signing and `notify_url` verification. Set `PAYMENT_DRIVER=payhere` and the `PAYHERE_*` keys, then test in the PayHere sandbox before going live. The provider is not final, so add another driver by implementing the interface.
+
+The mobile app opens the same hosted checkout URL in the browser and polls the booking until it is paid.
+
+## SMS
+
+`App\Services\Sms\SmsSender` currently logs codes (`LogSmsSender`). With `OTP_DEBUG=true` the code is also shown on screen / returned by the API for testing. Plug in a Sri Lankan SMS gateway before production and set `OTP_DEBUG=false`.
+
+## Brand
+
+Colours, type and components come from the Sports Mate brand kit: mostly white, red `#D7192A` for actions and selection, ink `#0B0B0C` for text only, Barlow Condensed for times and prices, Court Pin logo. Web CSS lives in `public/css` (`tokens.css` is generated from the kit's `tokens.json`) ; Flutter tokens are in Sports-Mate-FE `lib/theme.dart`.
+
+## Code map
+Laravel app that serves the REST API (`routes/api.php`, prefix `/api/v1`), the player web app (`routes/web.php`) and the admin panel (`/admin`). 
+Key pieces:
+
+- `app/Services/AvailabilityService.php` – hourly availability per venue, court and date (bookings, live holds and admin closures)
+- `app/Services/BookingService.php` – quote, place (with wallet and weekly repeat), payment result, approve, cancel/refund, release expired holds
+- `app/Services/Payments/` – `PaymentGateway` interface, `FakeGateway`, `PayHereGateway`
+- `app/Http/Controllers/Admin/` – dashboard, venues and courts, schedule and slot closures, bookings, sports
+
+## API
+
+| Method | Path | Auth |
+| --- | --- | --- |
+| GET | `/sports` | – |
+| GET | `/venues?sport=&date=&lat=&lng=&q=` | – |
+| GET | `/venues/{slug}` | – |
+| GET | `/venues/{slug}/availability?date=&sport=` | – |
+| POST | `/auth/code` `{phone}` | – |
+| POST | `/auth/verify` `{phone, code, name?}` → `{token, user}` | – |
+| GET/PATCH | `/me` | Bearer |
+| GET | `/me/wallet` | Bearer |
+| POST | `/bookings/quote` | – |
+| GET | `/bookings?tab=upcoming\|past` | Bearer |
+| POST | `/bookings` → `{data, payment: {checkout_url}}` | Bearer |
+| GET | `/bookings/{ref}` | Bearer |
+| POST | `/bookings/{ref}/cancel` | Bearer |
