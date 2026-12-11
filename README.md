@@ -78,3 +78,14 @@ Key pieces:
 | POST | `/bookings` → `{data, payment: {checkout_url}}` | Bearer |
 | GET | `/bookings/{ref}` | Bearer |
 | POST | `/bookings/{ref}/cancel` | Bearer |
+
+## Free hosting (Render + Neon)
+
+The repo deploys as one Docker web service on Render's free plan, with a free Neon Postgres database.
+
+1. In Neon, create a project in AWS Singapore and copy its connection string.
+2. In Render, choose **New > Blueprint**, pick this repo, and paste the Neon string as `DB_URL` when asked. `render.yaml` sets the rest.
+3. On each start the container runs migrations and the (idempotent) seeder, then serves the site with Apache and runs the scheduler in the background.
+4. The admin login is `admin@sportsmate.lk` with the generated `ADMIN_PASSWORD` shown in the service's Environment tab.
+
+The free service sleeps after 15 minutes without traffic, so the first request afterwards takes about a minute. `OTP_DEBUG=true` and `PAYMENT_DRIVER=fake` are on for testing; turn them off before launch.

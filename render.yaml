@@ -1,0 +1,27 @@
+# Render Blueprint: free web service running the Laravel API, web app and admin.
+# The database is external (Neon free Postgres); paste its connection string as DB_URL when Render asks.
+services:
+  - type: web
+    name: sports-mate
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: prod
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: APP_KEY_SEED
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@sportsmate.lk
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: APP_TIMEZONE
+        value: Asia/Colombo
+      - key: PAYMENT_DRIVER
+        value: fake
+      # Test mode: SMS codes are shown on screen because no SMS gateway is connected yet. Set false before launch.
+      - key: OTP_DEBUG
+        value: "true"
