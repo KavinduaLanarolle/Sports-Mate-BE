@@ -27,6 +27,10 @@ Route::middleware('throttle:6,1')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/owners/join', [\App\Http\Controllers\Web\OwnerController::class, 'join'])->name('owner.join');
+    Route::post('/owners/join', [\App\Http\Controllers\Web\OwnerController::class, 'store'])->middleware('throttle:5,1')->name('owner.store');
+    Route::get('/owner', [\App\Http\Controllers\Web\OwnerController::class, 'dashboard'])->name('owner.dashboard');
+    Route::post('/owner/venues/{venue}/payments', [\App\Http\Controllers\Web\OwnerController::class, 'storePayment'])->middleware('throttle:10,1')->name('owner.payments.store');
     Route::post('/bookings', [BookController::class, 'place'])->name('book.place');
     Route::get('/games', [GamesController::class, 'index'])->name('games.index');
     Route::get('/games/{booking}', [GamesController::class, 'show'])->name('games.show');
@@ -66,6 +70,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('courts/{listing}', [Admin\ListingController::class, 'update'])->name('listings.update');
         Route::get('claims', [Admin\ClaimController::class, 'index'])->name('claims.index');
         Route::put('claims/{claim}', [Admin\ClaimController::class, 'update'])->name('claims.update');
+        Route::get('plans', [Admin\PlanPaymentController::class, 'index'])->name('plans.index');
+        Route::get('plans/{payment}/receipt', [Admin\PlanPaymentController::class, 'receipt'])->name('plans.receipt');
+        Route::put('plans/{payment}', [Admin\PlanPaymentController::class, 'update'])->name('plans.update');
         Route::resource('sports', Admin\SportController::class)->only(['index', 'store', 'update', 'destroy']);
     });
 });

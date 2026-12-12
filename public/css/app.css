@@ -476,3 +476,29 @@ html.still .rally-steps { min-height: 0; } html.still .rally-shuttle { left: 70%
 .get-app-points span { color: var(--ink-muted, #A1A1A6); font-size: 14px; line-height: 1.45; }
 .get-app-out { display: flex; justify-content: center; padding: 8px 0 48px; }
 @media (max-width: 700px) { .get-app-points { grid-template-columns: 1fr; } .app-card { flex-direction: column; } }
+
+/* Owners */
+.owner-steps { display: grid; gap: 14px; margin-top: 32px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.owner-steps div { padding: 24px; border-radius: 20px; background: var(--surface-alt); }
+.owner-steps span { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--red); color: #fff; font-weight: 600; font-size: 14px; margin-bottom: 18px; }
+.owner-steps b { display: block; font-size: 18px; letter-spacing: -.3px; margin-bottom: 6px; }
+.owner-steps p { margin: 0; color: var(--ink-muted); font-size: 15px; line-height: 1.45; }
+.join { max-width: 720px; }
+.join-sport { display: grid; grid-template-columns: 1fr 110px 150px; gap: 10px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.join-sport label { font-weight: 500; }
+.join-sport .sm-input { min-width: 0; }
+.join-head { display: grid; grid-template-columns: 1fr 110px 150px; gap: 10px; font-size: 12px; color: var(--ink-muted); padding-bottom: 6px; }
+.plan { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: center; padding: 24px; border-radius: 22px; background: var(--surface-alt); border: 1px solid var(--line); }
+.plan-state { font-size: clamp(26px, 3vw, 34px); font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 500; background: var(--line); color: var(--ink); }
+.pill.ok { background: rgba(48, 209, 88, .14); color: #30D158; }
+.pill.wait { background: rgba(255, 159, 10, .14); color: #FF9F0A; }
+.pill.bad { background: rgba(229, 35, 58, .16); color: var(--red-text, #FF4D5E); }
+.bank { display: grid; gap: 2px; }
+.owner-grid { display: grid; gap: 20px; }
+@media (min-width: 900px) { .owner-grid { grid-template-columns: 1fr 1fr; align-items: start; } }
+@media (max-width: 560px) { .join-sport, .join-head { grid-template-columns: 1fr 80px 110px; } }
+.sm-card .sm-h2, .app-card .sm-h2 { font-size: 20px; font-weight: 600; letter-spacing: -.02em; color: var(--ink); text-transform: none; }
+.owner-grid > *, .plan > * { min-width: 0; }
+.owner-grid .sm-input, .join .sm-input { width: 100%; min-width: 0; box-sizing: border-box; }
+@media (max-width: 640px) { .owner-grid .form-grid, .join .form-grid { grid-template-columns: 1fr; } .plan > div:last-child { text-align: left !important; } }

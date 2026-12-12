@@ -116,3 +116,11 @@ Vercel's free Hobby plan runs the app as a PHP serverless function (`vercel.json
 3. The first request migrates and seeds the database. Admin login: `admin@sportsmate.lk` with your `ADMIN_PASSWORD`.
 
 There is no scheduler on Vercel, so unpaid holds are released during requests (at most once a minute). Sessions use encrypted cookies and logs go to Vercel's function logs.
+
+## Owner sign-up and plans
+
+Owners sign up at `/owners/join` (email code, no password), add their sports, number of courts, price per hour and opening hours, and go live straight away on a free trial. Their dashboard is `/owner`: trial days left, upcoming bookings, bank details and a receipt upload. Admins check receipts under **Admin → Owner plans** and approve, which extends the plan by the months paid. A venue stays bookable for the grace days after its plan ends, then hides until a receipt is approved. Venues the team adds in the admin have no plan.
+
+Receipts are stored in the database (base64, up to 3 MB), because serverless hosts have no lasting disk.
+
+Settings: `OWNER_TRIAL_DAYS` (30), `OWNER_GRACE_DAYS` (7), `OWNER_MONTHLY_FEE` (LKR 2500), and the bank details `BANK_NAME`, `BANK_BRANCH`, `BANK_ACCOUNT_NAME`, `BANK_ACCOUNT_NUMBER`.

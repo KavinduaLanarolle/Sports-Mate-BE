@@ -16,6 +16,20 @@ return [
 
     'repeat_weeks' => 4,
 
+    // Owners who register their venue themselves: free trial, then a monthly plan paid by bank transfer.
+    // The venue stays bookable for grace_days after the plan ends, then hides until a receipt is approved.
+    'owners' => [
+        'trial_days' => (int) env('OWNER_TRIAL_DAYS', 30),
+        'grace_days' => (int) env('OWNER_GRACE_DAYS', 7),
+        'monthly_fee' => (int) env('OWNER_MONTHLY_FEE', 2500), // LKR
+        'bank' => [
+            'bank' => env('BANK_NAME', ''),
+            'branch' => env('BANK_BRANCH', ''),
+            'account_name' => env('BANK_ACCOUNT_NAME', ''),
+            'account_number' => env('BANK_ACCOUNT_NUMBER', ''),
+        ],
+    ],
+
     // The mobile app. Once a player has booked, the website sends them to the app for
     // their games, tickets, changes and wallet. Store links show as "coming soon" until set.
     'app' => [
