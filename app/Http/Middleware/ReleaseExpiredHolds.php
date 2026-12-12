@@ -26,8 +26,12 @@ class ReleaseExpiredHolds
         if (! config('sportsmate.release_holds_on_request')) {
             return;
         }
-        if (Cache::add('sportsmate:holds-released', true, 60)) {
-            $this->bookings->releaseExpiredHolds();
+        try {
+            if (Cache::add('sportsmate:holds-released', true, 60)) {
+                $this->bookings->releaseExpiredHolds();
+            }
+        } catch (\Throwable $e) {
+            report($e); // never break a response that was already sent
         }
     }
 }
