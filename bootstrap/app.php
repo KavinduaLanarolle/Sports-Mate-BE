@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Render (and most hosts) terminate HTTPS at a proxy; trust it so URLs are generated as https.
         $middleware->trustProxies(at: '*');
+        $middleware->append(\App\Http\Middleware\ReleaseExpiredHolds::class);
         $middleware->alias(['admin' => \App\Http\Middleware\EnsureAdmin::class]);
         // Payment providers post server-to-server without a CSRF token; they are verified by signature instead.
         $middleware->validateCsrfTokens(except: ['payments/notify/*']);

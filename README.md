@@ -89,3 +89,13 @@ The repo deploys as one Docker web service on Render's free plan, with a free Ne
 4. The admin login is `admin@sportsmate.lk` with the generated `ADMIN_PASSWORD` shown in the service's Environment tab.
 
 The free service sleeps after 15 minutes without traffic, so the first request afterwards takes about a minute. `OTP_DEBUG=true` and `PAYMENT_DRIVER=fake` are on for testing; turn them off before launch.
+
+## Free hosting on Vercel (no card)
+
+Vercel's free Hobby plan runs the app as a PHP serverless function (`vercel.json`, `api/index.php`, community `vercel-php` runtime).
+
+1. In Vercel, **Add New > Project**, import this repo, keep the defaults.
+2. Add two environment variables: `DB_URL` (the Neon connection string) and `ADMIN_PASSWORD` (pick one), then **Deploy**.
+3. The first request migrates and seeds the database. Admin login: `admin@sportsmate.lk` with your `ADMIN_PASSWORD`.
+
+There is no scheduler on Vercel, so unpaid holds are released during requests (at most once a minute). Sessions use encrypted cookies and logs go to Vercel's function logs.
