@@ -31,7 +31,7 @@ See the Sports-Mate-FE repo.
 
 1. **Find** – results first: venues for the chosen sport and day, each with its next open times.
 2. **Pick your time** – hourly slot grid; tap the next slot to extend (up to 4 hours). "Any free court" picks the cheapest court free for the whole range.
-3. **Review & pay** – summary, repeat-weekly switch (books 4 weeks, skipping taken weeks), wallet applied first, phone + SMS code sign-in only here.
+3. **Review & pay** – summary, repeat-weekly switch (books 4 weeks, skipping taken weeks), wallet applied first, email code sign-in only here (no passwords, no phone numbers).
 
 Placing a booking holds the slot for 10 minutes while the player pays. Player-facing states are **Confirmed**, **Waiting for venue** (venues that approve by hand), **Playing now** (derived from the clock) and **Cancelled**. Cancelling before the venue's free-cancel time refunds in full, after it refunds half, and refunds go to the Sports Mate Wallet instantly. A venue cancellation always refunds in full.
 
@@ -55,9 +55,13 @@ Payments go through `App\Services\Payments\PaymentGateway`. Two drivers exist:
 
 The mobile app opens the same hosted checkout URL in the browser and polls the booking until it is paid.
 
-## SMS
+## Sign-in email
 
-`App\Services\Sms\SmsSender` currently logs codes (`LogSmsSender`). With `OTP_DEBUG=true` the code is also shown on screen / returned by the API for testing. Plug in a Sri Lankan SMS gateway before production and set `OTP_DEBUG=false`.
+Players sign in with a 6-digit code sent to their email (`App\Services\EmailCodeService`, mail `App\Mail\SignInCode`). It uses Laravel's normal mail settings, so any SMTP works. Free options with no card: Brevo (300 emails a day) or a Gmail app password. Set `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` and `MAIL_FROM_NAME`. Until then mail goes to the log; with `OTP_DEBUG=true` the code is also shown on screen / returned by the API for testing. Set `OTP_DEBUG=false` before launch.
+
+## The app after a booking
+
+Once a player has a booking, `/games` and `/wallet` on the website send them to `/app`, which points to the stores; the ticket page still opens so it can be shown at the venue, but changes happen in the app. Store links come from `ANDROID_APP_URL` and `IOS_APP_URL` and show as "Coming soon" until set. Turn the push off with `APP_ONLY_AFTER_BOOKING=false`.
 
 ## Brand
 
@@ -82,8 +86,8 @@ Key pieces:
 | GET | `/venues/{slug}/availability?date=&sport=` | – |
 | GET | `/map?sport=&q=` → partner venues and listed courts | – |
 | POST | `/claims` `{venue_name, owner_name, phone, listing_id?, area?, sports?, email?, message?}` | – |
-| POST | `/auth/code` `{phone}` | – |
-| POST | `/auth/verify` `{phone, code, name?}` → `{token, user}` | – |
+| POST | `/auth/code` `{email}` | – |
+| POST | `/auth/verify` `{email, code, name?}` → `{token, user}` | – |
 | GET/PATCH | `/me` | Bearer |
 | GET | `/me/wallet` | Bearer |
 | POST | `/bookings/quote` | – |
@@ -112,3 +116,11 @@ Vercel's free Hobby plan runs the app as a PHP serverless function (`vercel.json
 3. The first request migrates and seeds the database. Admin login: `admin@sportsmate.lk` with your `ADMIN_PASSWORD`.
 
 There is no scheduler on Vercel, so unpaid holds are released during requests (at most once a minute). Sessions use encrypted cookies and logs go to Vercel's function logs.
+
+## Owner sign-up and plans
+
+Owners sign up at `/owners/join` (email code, no password), add their sports, number of courts, price per hour and opening hours, and go live straight away on a free trial. Their dashboard is `/owner`: trial days left, upcoming bookings, bank details and a receipt upload. Admins check receipts under **Admin → Owner plans** and approve, which extends the plan by the months paid. A venue stays bookable for the grace days after its plan ends, then hides until a receipt is approved. Venues the team adds in the admin have no plan.
+
+Receipts are stored in the database (base64, up to 3 MB), because serverless hosts have no lasting disk.
+
+Settings: `OWNER_TRIAL_DAYS` (30), `OWNER_GRACE_DAYS` (7), `OWNER_MONTHLY_FEE` (LKR 2500), and the bank details `BANK_NAME`, `BANK_BRANCH`, `BANK_ACCOUNT_NAME`, `BANK_ACCOUNT_NUMBER`.

@@ -53,14 +53,14 @@
             </div>
 
             @guest
-                <form method="post" action="{{ route('signin.code') }}" class="sm-card" id="phone-form">
+                <form method="post" action="{{ route('signin.code') }}" class="sm-card" id="email-form">
                     @csrf
                     <input type="hidden" name="next" value="{{ request()->fullUrl() }}">
                     <div class="sm-field">
-                        <label for="phone">Your mobile number</label>
-                        <input class="sm-input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="077 123 4567" value="{{ old('phone') }}" required>
-                        <span class="sm-help">We'll text you a code. No password needed.</span>
-                        @error('phone')<span class="err" role="alert">{{ $message }}</span>@enderror
+                        <label for="email">Your email</label>
+                        <input class="sm-input" id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com" value="{{ old('email') }}" required>
+                        <span class="sm-help">We'll email you a code. No password needed.</span>
+                        @error('email')<span class="err" role="alert">{{ $message }}</span>@enderror
                     </div>
                 </form>
             @endguest
@@ -80,7 +80,7 @@
         @auth
             <button class="sm-btn sm-btn-primary" type="submit">{{ $due > 0 ? 'Pay' : 'Book now' }}</button>
         @else
-            <button class="sm-btn sm-btn-primary" type="submit" form="phone-form">Send code</button>
+            <button class="sm-btn sm-btn-primary" type="submit" form="email-form">Send code</button>
         @endauth
     </div>
 </form>
