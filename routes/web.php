@@ -4,11 +4,16 @@ use App\Http\Controllers\Admin;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\BookController;
+use App\Http\Controllers\Web\DirectoryController;
 use App\Http\Controllers\Web\GamesController;
 use Illuminate\Support\Facades\Route;
 
 // ---- Player web app ----
-Route::get('/', [BookController::class, 'home'])->name('home');
+Route::get('/', [DirectoryController::class, 'landing'])->name('home');
+Route::get('/book', [BookController::class, 'book'])->name('book');
+Route::get('/map', [DirectoryController::class, 'map'])->name('map');
+Route::get('/owners', [DirectoryController::class, 'owners'])->name('owners');
+Route::post('/owners', [DirectoryController::class, 'storeClaim'])->middleware('throttle:5,1')->name('owners.store');
 Route::get('/venues/{venue}', [BookController::class, 'venue'])->name('venue');
 Route::get('/checkout', [BookController::class, 'checkout'])->name('checkout');
 
@@ -55,6 +60,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('bookings/{booking}', [Admin\BookingController::class, 'show'])->name('bookings.show');
         Route::post('bookings/{booking}/approve', [Admin\BookingController::class, 'approve'])->name('bookings.approve');
         Route::post('bookings/{booking}/cancel', [Admin\BookingController::class, 'cancel'])->name('bookings.cancel');
+        Route::get('courts', [Admin\ListingController::class, 'index'])->name('listings.index');
+        Route::post('courts/import', [Admin\ListingController::class, 'import'])->name('listings.import');
+        Route::put('courts/{listing}', [Admin\ListingController::class, 'update'])->name('listings.update');
+        Route::get('claims', [Admin\ClaimController::class, 'index'])->name('claims.index');
+        Route::put('claims/{claim}', [Admin\ClaimController::class, 'update'])->name('claims.update');
         Route::resource('sports', Admin\SportController::class)->only(['index', 'store', 'update', 'destroy']);
     });
 });

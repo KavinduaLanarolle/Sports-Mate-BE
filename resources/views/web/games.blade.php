@@ -21,7 +21,7 @@
         @empty
             <div class="empty">
                 {{ $tab === 'past' ? 'No past games yet.' : 'No games booked.' }}
-                <p><a class="sm-btn sm-btn-primary" href="{{ route('home') }}">Book a court</a></p>
+                <p><a class="sm-btn sm-btn-primary" href="{{ route('book') }}">Book a court</a></p>
             </div>
         @endforelse
     </section>

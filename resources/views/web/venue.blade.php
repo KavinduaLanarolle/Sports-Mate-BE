@@ -7,7 +7,7 @@
     @include('partials.steps', ['step' => 2])
     <div class="two" style="padding-top: var(--space-4)">
         <section class="sticky sm-col">
-            <a class="sm-back" href="{{ route('home', ['sport' => $sport?->slug, 'date' => $date->toDateString()]) }}">
+            <a class="sm-back" href="{{ route('book', ['sport' => $sport?->slug, 'date' => $date->toDateString()]) }}">
                 <svg class="sm-ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg> All courts</a>
             <div class="sm-venue">
                 <div class="sm-venue-art {{ $venue->photo_url ? 'photo' : '' }}" @if($venue->photo_url) style="background-image:url('{{ $venue->photo_url }}')" @endif></div>

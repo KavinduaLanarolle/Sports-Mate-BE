@@ -1,12 +1,12 @@
 @extends('layouts.app')
 @section('title', 'Book a court')
 @section('content')
-@php($link = fn (array $p) => route('home', array_merge(['sport' => $sport?->slug, 'date' => $date->toDateString(), 'q' => $q ?: null], $p)))
+@php($link = fn (array $p) => route('book', array_merge(['sport' => $sport?->slug, 'date' => $date->toDateString(), 'q' => $q ?: null], $p)))
 <div class="wrap">
-    <section class="page-head stripes">
+    <section class="page-head">
         <h1 class="h1">Book a court</h1>
         <p class="lede">Courts near you with open times {{ $date->isToday() ? 'today' : 'on '.$date->format('D j M') }}. Tap a time to book.</p>
-        <form method="get" action="{{ route('home') }}" role="search" class="sm-row">
+        <form method="get" action="{{ route('book') }}" role="search" class="sm-row">
             <input type="hidden" name="sport" value="{{ $sport?->slug }}">
             <input type="hidden" name="date" value="{{ $date->toDateString() }}">
             <label class="sr" for="q">Search venues or areas</label>
