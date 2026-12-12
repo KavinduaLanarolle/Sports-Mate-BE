@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#FFFFFF">
+    <meta name="theme-color" content="#000000">
     <meta name="description" content="@yield('description', 'Find every sports court in Sri Lanka and book one in three taps.')">
     <title>@yield('title', 'Book a court') · Sports Mate</title>
     <link rel="icon" href="{{ asset('brand/mark-court-pin.svg') }}" type="image/svg+xml">

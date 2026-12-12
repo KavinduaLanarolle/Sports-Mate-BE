@@ -3,8 +3,13 @@
 @section('content')
 @include('partials.leaflet')
 
-<section class="hero">
-    <div class="wrap">
+<section class="hero" data-hero>
+    <div class="hero-gear" aria-hidden="true">
+        <div class="hg hg-shuttle" data-hero-shuttle>@include('partials.gear.shuttle', ['id' => 'hs'])</div>
+        <div class="hg hg-ball" data-speed="-0.25" data-spin="0.15">@include('partials.gear.tennis', ['id' => 'ht'])</div>
+        <div class="hg hg-cricket" data-speed="-0.4" data-spin="-0.2">@include('partials.gear.cricket', ['id' => 'hc'])</div>
+    </div>
+    <div class="wrap hero-copy" data-hero-copy>
         <p class="eyebrow">Sports Mate</p>
         <h1>Every court.<br><span class="muted">Three taps.</span></h1>
         <p class="lede">Badminton, futsal, cricket nets, tennis and more, all across Sri Lanka. See what's open, pick a time, and play.</p>
@@ -29,15 +34,52 @@
     </div>
 </section>
 
-<section class="band soft" id="how">
-    <div class="wrap center">
-        <p class="eyebrow reveal">How it works</p>
-        <h2 class="reveal d1">Find. Pick.<br><span class="muted">Play.</span></h2>
-        <p class="lede reveal d2">No calls, no waiting for a reply. Real open times, a clear price and free cancellation up to the venue's cut-off.</p>
-        <div class="taps">
-            <div class="tap reveal"><span class="n">01</span><h3>Find</h3><p>Courts near you with open times today, sorted by what's free.</p></div>
-            <div class="tap reveal d1"><span class="n">02</span><h3>Pick</h3><p>Tap an hour, tap the next one to play longer. Any free court is fine too.</p></div>
-            <div class="tap reveal d2"><span class="n">03</span><h3>Play</h3><p>Pay by card, get your ticket, show up. Make it weekly with one switch.</p></div>
+<section class="rally" id="how" data-rally>
+    <div class="rally-stage">
+        <div class="rally-copy">
+            <p class="eyebrow">How it works</p>
+            <div class="rally-steps">
+                <div class="rs" data-step="0"><span class="n">01</span><h2>Find.</h2><p>Courts near you with open times today, sorted by what's free.</p></div>
+                <div class="rs" data-step="1"><span class="n">02</span><h2>Pick.</h2><p>Tap an hour. Tap the next one to play longer. No calls, no waiting.</p></div>
+                <div class="rs" data-step="2"><span class="n">03</span><h2>Play.</h2><p>Pay by card, get your ticket, walk on court. Free cancel up to the venue's cut-off.</p></div>
+            </div>
+        </div>
+        <div class="court" aria-hidden="true">
+            <svg class="court-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+                <defs>
+                    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E0E10"/><stop offset="1" stop-color="#1A1A1D"/></linearGradient>
+                    <pattern id="mesh" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 0L8 8M8 0L0 8" stroke="#F5F5F7" stroke-opacity=".22" stroke-width=".7"/></pattern>
+                </defs>
+                <polygon points="170,180 630,180 780,440 20,440" fill="url(#floor)" stroke="#3A3A3C" stroke-width="2"/>
+                <g stroke="#F5F5F7" stroke-opacity=".38" stroke-width="2" fill="none">
+                    <polygon points="190,190 610,190 745,425 55,425"/>
+                    <line x1="400" y1="190" x2="400" y2="425"/>
+                    <line x1="150" y1="260" x2="650" y2="260"/>
+                    <line x1="98" y1="350" x2="702" y2="350"/>
+                </g>
+                <g class="net">
+                    <line x1="110" y1="300" x2="110" y2="200" stroke="#8E8E93" stroke-width="4"/>
+                    <line x1="690" y1="300" x2="690" y2="200" stroke="#8E8E93" stroke-width="4"/>
+                    <rect x="110" y="206" width="580" height="54" fill="url(#mesh)"/>
+                    <rect x="110" y="200" width="580" height="7" rx="2" fill="#F5F5F7"/>
+                </g>
+                <ellipse class="land-ring" cx="560" cy="392" rx="40" ry="10" fill="none" stroke="#E5233A" stroke-width="3"/>
+                <ellipse class="shadow" cx="0" cy="0" rx="18" ry="5" fill="#000" opacity=".5"/>
+            </svg>
+            <div class="rally-shuttle" data-rally-shuttle>@include('partials.gear.shuttle', ['id' => 'rs'])</div>
+        </div>
+    </div>
+</section>
+
+<section class="band words-band" data-words>
+    <div class="wrap">
+        <p class="words" data-words-text>Badminton. Futsal. Cricket nets. Tennis. Basketball. Every court we know of, in every town, on one map.</p>
+        <div class="gear-row" aria-hidden="true">
+            <div class="gr" data-speed="0.18" data-spin="0.25">@include('partials.gear.football', ['id' => 'g1'])</div>
+            <div class="gr" data-speed="-0.12" data-spin="-0.3">@include('partials.gear.basketball', ['id' => 'g2'])</div>
+            <div class="gr" data-speed="0.28" data-spin="0.2">@include('partials.gear.tennis', ['id' => 'g3'])</div>
+            <div class="gr" data-speed="-0.2" data-spin="-0.18">@include('partials.gear.cricket', ['id' => 'g4'])</div>
+            <div class="gr gr-sh" data-speed="0.1" data-spin="0.1">@include('partials.gear.shuttle', ['id' => 'g5'])</div>
         </div>
     </div>
 </section>
@@ -117,6 +159,7 @@
 </section>
 
 @push('scripts')
+<script src="{{ asset('js/scenes.js') }}"></script>
 <script>
 (() => {
     const el = document.getElementById('preview-map');
