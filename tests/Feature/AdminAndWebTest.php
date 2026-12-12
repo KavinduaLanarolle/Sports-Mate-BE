@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Mail\SignInCode;
 use App\Models\User;
+use Illuminate\Support\Facades\Mail;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -28,7 +30,7 @@ class AdminAndWebTest extends TestCase
     public function test_admin_requires_login_and_admin_role(): void
     {
         $this->get('/admin')->assertRedirect('/admin/login');
-        $player = User::create(['phone' => '+94771111111']);
+        $player = User::create(['email' => 'player@example.com']);
         $this->actingAs($player)->get('/admin')->assertForbidden();
     }
 
@@ -63,11 +65,39 @@ class AdminAndWebTest extends TestCase
         $q = "venue=nugegoda-smash-hub&sport=badminton&date={$date}&start=10&end=12";
         $this->get("/checkout?{$q}")->assertOk()->assertSee('Review &amp; pay', false)->assertSee('LKR 4,000');
 
-        $this->post('/signin/code', ['phone' => '0771234567', 'next' => "/checkout?{$q}"])->assertRedirect('/signin');
+        $this->post('/signin/code', ['email' => 'nimal@example.com', 'next' => "/checkout?{$q}"])->assertRedirect('/signin');
         $code = session('otp_debug');
-        $this->post('/signin/verify', ['phone' => '+94771234567', 'code' => $code, 'next' => "/checkout?{$q}"])->assertRedirect("/checkout?{$q}");
+        $this->post('/signin/verify', ['email' => 'nimal@example.com', 'code' => $code, 'next' => "/checkout?{$q}"])->assertRedirect("/checkout?{$q}");
 
         $r = $this->post('/bookings', ['venue' => 'nugegoda-smash-hub', 'sport' => 'badminton', 'date' => $date, 'start' => 10, 'end' => 12, 'use_wallet' => 1]);
         $r->assertRedirectContains('/pay/');
+    }
+
+    public function test_sign_in_code_is_emailed(): void
+    {
+        Mail::fake();
+        $this->postJson('/api/v1/auth/code', ['email' => 'Kamal@Example.com'])->assertOk();
+        Mail::assertSent(SignInCode::class, fn ($m) => $m->hasTo('kamal@example.com'));
+        $this->postJson('/api/v1/auth/code', ['email' => 'not-an-email'])->assertUnprocessable();
+        $this->post('/signin/code', ['email' => '0771234567'])->assertSessionHasErrors('email');
+    }
+
+    public function test_players_who_booked_are_sent_to_the_app(): void
+    {
+        $date = today()->addDay()->toDateString();
+        $user = User::create(['email' => 'nimal@example.com', 'wallet_balance' => 100000]);
+        $this->actingAs($user)->get('/games')->assertOk();
+        $this->get('/app')->assertOk()->assertSee('Your games live')->assertSee('Coming soon');
+
+        $this->post('/bookings', ['venue' => 'nugegoda-smash-hub', 'sport' => 'badminton', 'date' => $date, 'start' => 10, 'end' => 11, 'use_wallet' => 1]);
+        $booking = $user->bookings()->first();
+        $this->assertNotNull($booking);
+        $this->get('/games')->assertRedirect('/app');
+        $this->get('/wallet')->assertRedirect('/app');
+        $this->get('/games/'.$booking->reference)->assertOk()->assertSee('Your ticket lives in the app.');
+        $this->get('/app')->assertSee('Coming up');
+
+        config(['sportsmate.app.only_after_booking' => false]);
+        $this->get('/games')->assertOk();
     }
 }

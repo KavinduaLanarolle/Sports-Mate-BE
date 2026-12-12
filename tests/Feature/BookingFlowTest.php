@@ -34,7 +34,7 @@ class BookingFlowTest extends TestCase
 
     private function player(int $wallet = 0): User
     {
-        return User::create(['phone' => '+94771234567', 'name' => 'Nimal', 'wallet_balance' => $wallet]);
+        return User::create(['email' => 'nimal@example.com', 'name' => 'Nimal', 'wallet_balance' => $wallet]);
     }
 
     private function book(User $u, array $extra = [])
@@ -72,14 +72,14 @@ class BookingFlowTest extends TestCase
         $this->pay($order)->assertRedirect();
         $this->assertSame(Booking::CONFIRMED, Booking::first()->status);
 
-        $other = User::create(['phone' => '+94770000000']);
+        $other = User::create(['email' => 'other@example.com']);
         $this->book($other, ['court_id' => $this->c1->id, 'start_hour' => 19, 'end_hour' => 21])->assertStatus(422);
     }
 
     public function test_unpaid_hold_blocks_slot_until_it_expires(): void
     {
         $this->book($this->player(), ['court_id' => $this->c1->id]);
-        $other = User::create(['phone' => '+94770000000']);
+        $other = User::create(['email' => 'other@example.com']);
         $this->book($other, ['court_id' => $this->c1->id])->assertStatus(422);
 
         Carbon::setTestNow(now()->addMinutes(Booking::HOLD_MINUTES + 1));
@@ -129,7 +129,7 @@ class BookingFlowTest extends TestCase
 
     public function test_repeat_weekly_creates_series_and_skips_taken_weeks(): void
     {
-        $blocker = User::create(['phone' => '+94770000001', 'wallet_balance' => 100000]);
+        $blocker = User::create(['email' => 'blocker@example.com', 'wallet_balance' => 100000]);
         // Take both courts on the 3rd week.
         foreach ([$this->c1, $this->c2] as $c) {
             $this->book($blocker, ['court_id' => $c->id, 'date' => '2026-12-28']);
@@ -157,9 +157,9 @@ class BookingFlowTest extends TestCase
 
     public function test_otp_sign_in_issues_token(): void
     {
-        $code = $this->postJson('/api/v1/auth/code', ['phone' => '077 123 4567'])->assertOk()->json('debug_code');
-        $this->postJson('/api/v1/auth/verify', ['phone' => '0771234567', 'code' => '000000'])->assertStatus(422);
-        $token = $this->postJson('/api/v1/auth/verify', ['phone' => '+94 77 123 4567', 'code' => $code, 'name' => 'Nimal'])->assertOk()->json('token');
-        $this->withToken($token)->getJson('/api/v1/me')->assertJsonPath('data.phone', '+94771234567');
+        $code = $this->postJson('/api/v1/auth/code', ['email' => ' Nimal@Example.com '])->assertOk()->json('debug_code');
+        $this->postJson('/api/v1/auth/verify', ['email' => 'nimal@example.com', 'code' => '000000'])->assertStatus(422);
+        $token = $this->postJson('/api/v1/auth/verify', ['email' => 'NIMAL@example.com', 'code' => $code, 'name' => 'Nimal'])->assertOk()->json('token');
+        $this->withToken($token)->getJson('/api/v1/me')->assertJsonPath('data.email', 'nimal@example.com');
     }
 }

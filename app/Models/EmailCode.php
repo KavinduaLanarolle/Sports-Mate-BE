@@ -4,9 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class PhoneOtp extends Model
+class EmailCode extends Model
 {
-    protected $fillable = ['phone', 'code_hash', 'attempts', 'expires_at'];
+    protected $fillable = ['email', 'code_hash', 'attempts', 'expires_at'];
 
     protected function casts(): array
     {

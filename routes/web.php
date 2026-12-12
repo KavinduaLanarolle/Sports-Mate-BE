@@ -13,6 +13,7 @@ Route::get('/', [DirectoryController::class, 'landing'])->name('home');
 Route::get('/book', [BookController::class, 'book'])->name('book');
 Route::get('/map', [DirectoryController::class, 'map'])->name('map');
 Route::get('/owners', [DirectoryController::class, 'owners'])->name('owners');
+Route::get('/app', [\App\Http\Controllers\Web\GamesController::class, 'getApp'])->name('get-app');
 Route::post('/owners', [DirectoryController::class, 'storeClaim'])->middleware('throttle:5,1')->name('owners.store');
 Route::get('/venues/{venue}', [BookController::class, 'venue'])->name('venue');
 Route::get('/checkout', [BookController::class, 'checkout'])->name('checkout');
