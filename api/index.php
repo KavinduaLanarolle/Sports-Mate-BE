@@ -36,6 +36,16 @@ if (getenv('APP_URL') === false && getenv('VERCEL_PROJECT_PRODUCTION_URL') !== f
     $defaults['APP_URL'] = 'https://'.getenv('VERCEL_PROJECT_PRODUCTION_URL');
 }
 
+// Neon routes connections by SNI, which the runtime's older libpq doesn't send. Neon also accepts the
+// endpoint ID inside the password ("endpoint=<id>$<password>"), so add it there for neon.tech hosts.
+$dbUrl = getenv('DB_URL');
+if ($dbUrl !== false && preg_match('#^(postgres(?:ql)?://)([^:/@]+):([^@]*)@((ep-[a-z0-9-]+?)(?:-pooler)?\.[^/?]*neon\.tech(?::\d+)?)(.*)$#i', $dbUrl, $m)
+    && ! str_starts_with(rawurldecode($m[3]), 'endpoint=')) {
+    $neonUrl = $m[1].$m[2].':'.rawurlencode('endpoint='.$m[5].'$'.rawurldecode($m[3])).'@'.$m[4].$m[6];
+    putenv("DB_URL={$neonUrl}");
+    $_ENV['DB_URL'] = $_SERVER['DB_URL'] = $neonUrl;
+}
+
 foreach ($defaults as $key => $value) {
     if (getenv($key) === false) {
         putenv("{$key}={$value}");
