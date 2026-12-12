@@ -5,7 +5,7 @@
 <section class="hero" style="padding-bottom:0">
     <div class="wrap">
         <p class="eyebrow">For court owners</p>
-        <h1 style="font-size:clamp(56px,10vw,128px)">Fill every<br><span class="red">empty hour.</span></h1>
+        <h1>Fill every<br><span class="muted">empty hour.</span></h1>
         <p class="lede">Players across Sri Lanka already find courts on our map. Join for free and they can book and pay for yours in three taps.</p>
     </div>
 </section>
@@ -13,7 +13,7 @@
 <section class="band">
     <div class="wrap split" style="align-items:start">
         <div>
-            <h2 style="font-size:clamp(40px,5vw,64px)">How joining works</h2>
+            <h2 style="font-size:clamp(32px,4vw,48px)">How joining works</h2>
             <ul class="ticks">
                 <li>Send your details below. It takes a minute.</li>
                 <li>We call you within two working days to set up courts, hours, prices and your cancel rule.</li>

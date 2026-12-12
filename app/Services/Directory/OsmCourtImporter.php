@@ -31,7 +31,7 @@ class OsmCourtImporter
     ];
 
     public const QUERY = <<<'OQL'
-[out:json][timeout:180];
+[out:json][timeout:25];
 area["ISO3166-1"="LK"][admin_level=2]->.lk;
 (
   nwr["leisure"~"^(sports_centre|sports_hall|stadium|pitch)$"]["name"](area.lk);
@@ -43,7 +43,7 @@ OQL;
     public function run(): array
     {
         $url = config('services.overpass.url');
-        $res = Http::timeout(200)->asForm()->withHeaders(['User-Agent' => 'SportsMate/1.0 court-map'])
+        $res = Http::timeout(28)->asForm()->withHeaders(['User-Agent' => 'SportsMate/1.0 court-map'])
             ->post($url, ['data' => self::QUERY]);
         if (! $res->successful()) {
             throw new RuntimeException("Overpass returned HTTP {$res->status()}");
@@ -52,27 +52,28 @@ OQL;
         return $this->import($res->json('elements') ?? []);
     }
 
-    /** Import Overpass JSON elements. */
+    /** Import Overpass JSON elements in bulk (fast enough for a 30 s serverless request). */
     public function import(array $elements): array
     {
-        $created = $updated = $skipped = 0;
+        $rows = [];
+        $skipped = 0;
         foreach ($elements as $el) {
             $row = $this->map($el);
-            if (! $row) {
-                $skipped++;
-                continue;
-            }
-            $listing = Listing::firstOrNew(['source_ref' => $row['source_ref']]);
-            $listing->fill($row);
-            if (! $listing->exists) {
-                $created++;
-            } elseif ($listing->isDirty()) {
-                $updated++;
-            }
-            $listing->save();
+            $row ? $rows[$row['source_ref']] = $row : $skipped++;
+        }
+        $existing = Listing::whereIn('source_ref', array_keys($rows))->pluck('source_ref')->flip();
+        $created = count(array_diff_key($rows, $existing->all()));
+        $now = now();
+        foreach (array_chunk(array_values($rows), 300) as $chunk) {
+            Listing::upsert(
+                array_map(fn ($r) => [...$r, 'sports' => json_encode($r['sports']), 'created_at' => $now, 'updated_at' => $now], $chunk),
+                ['source_ref'],
+                // Admin choices (hidden, linked venue) are kept.
+                ['name', 'sports', 'area', 'address', 'lat', 'lng', 'phone', 'website', 'updated_at'],
+            );
         }
 
-        return [$created, $updated, $skipped];
+        return [$created, count($rows) - $created, $skipped];
     }
 
     /** One Overpass element to listing attributes, or null if it isn't a usable court. */

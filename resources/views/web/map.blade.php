@@ -26,8 +26,7 @@
         <div class="map-list" aria-label="Courts">
             @forelse ($pins->sortBy(fn ($p) => [$p['kind'] === 'partner' ? 0 : 1, $p['name']])->take(200) as $p)
                 <button class="item" type="button" data-id="{{ $p['id'] }}">
-                    @if ($p['kind'] === 'partner')<span class="sm-badge sm-badge-red sm-badge-plain" style="justify-self:start">Book now</span>@endif
-                    <b>{{ $p['name'] }}</b>
+                    <b>@if ($p['kind'] === 'partner')<span class="dot" title="Book on Sports Mate"></span>@endif{{ $p['name'] }}</b>
                     <span class="sm-meta">{{ collect([$p['area'], collect($p['sports'])->map(fn ($s) => $sports[$s] ?? $s)->implode(', ')])->filter()->implode(' · ') }}</span>
                 </button>
             @empty

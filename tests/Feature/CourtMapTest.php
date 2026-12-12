@@ -32,7 +32,9 @@ class CourtMapTest extends TestCase
     {
         $importer = app(OsmCourtImporter::class);
         $this->assertSame([2, 0, 3], $importer->import($this->elements));
-        $this->assertSame([0, 0, 3], $importer->import($this->elements));
+        Listing::where('source_ref', 'osm:way/101')->update(['is_hidden' => true]);
+        $this->assertSame([0, 2, 3], $importer->import($this->elements));
+        $this->assertTrue(Listing::where('source_ref', 'osm:way/101')->value('is_hidden'), 'Admin choices survive a refresh');
 
         $hall = Listing::where('source_ref', 'osm:way/101')->first();
         $this->assertSame(['badminton', 'table-tennis'], $hall->sports);

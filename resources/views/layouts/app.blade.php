@@ -7,6 +7,9 @@
     <meta name="description" content="@yield('description', 'Find every sports court in Sri Lanka and book one in three taps.')">
     <title>@yield('title', 'Book a court') · Sports Mate</title>
     <link rel="icon" href="{{ asset('brand/mark-court-pin.svg') }}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="{{ asset('css/tokens.css') }}">
     <link rel="stylesheet" href="{{ asset('css/components.css') }}">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
@@ -64,7 +67,7 @@
 <script>
 // Fade sections in as they scroll into view (skipped when the user prefers reduced motion).
 (() => {
-    const els = document.querySelectorAll('.reveal');
+    const els = document.querySelectorAll('.reveal, .zoom');
     if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) { els.forEach(e => e.classList.add('in')); return; }
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
     els.forEach(e => io.observe(e));
