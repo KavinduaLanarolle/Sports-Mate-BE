@@ -11,6 +11,7 @@
 <body>
 @php($r = request()->route()->getName())
 @php($waiting = \App\Models\Booking::where('status', 'pending_venue')->count())
+@php($newClaims = \App\Models\VenueClaim::where('status', 'new')->count())
 <div class="adm">
     <aside class="side">
         <a href="{{ route('admin.dashboard') }}"><img src="{{ asset('brand/lockup-horizontal.svg') }}" alt="Sports Mate"></a>
@@ -20,6 +21,8 @@
             <a href="{{ route('admin.bookings.index') }}" @if(str_starts_with($r, 'admin.bookings')) aria-current="page" @endif>Bookings @if($waiting)<span class="count">{{ $waiting }}</span>@endif</a>
             <a href="{{ route('admin.slots') }}" @if(str_starts_with($r, 'admin.slots')) aria-current="page" @endif>Schedule &amp; slots</a>
             <a href="{{ route('admin.venues.index') }}" @if(str_starts_with($r, 'admin.venues')) aria-current="page" @endif>Venues &amp; courts</a>
+            <a href="{{ route('admin.listings.index') }}" @if(str_starts_with($r, 'admin.listings')) aria-current="page" @endif>Court map</a>
+            <a href="{{ route('admin.claims.index') }}" @if(str_starts_with($r, 'admin.claims')) aria-current="page" @endif>Owner requests @if($newClaims)<span class="count">{{ $newClaims }}</span>@endif</a>
             <a href="{{ route('admin.sports.index') }}" @if(str_starts_with($r, 'admin.sports')) aria-current="page" @endif>Sports</a>
         </nav>
         <div class="me">

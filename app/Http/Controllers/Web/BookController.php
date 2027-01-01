@@ -35,7 +35,7 @@ class BookController extends Controller
     }
 
     /** Step 1: results first. */
-    public function home(Request $request)
+    public function book(Request $request)
     {
         [$sports, $sport, $date] = $this->context($request);
         $q = trim((string) $request->query('q'));
@@ -54,7 +54,7 @@ class BookController extends Controller
             ->sortByDesc(fn ($r) => count($r['next']) > 0)
             ->values();
 
-        return view('web.home', compact('sports', 'sport', 'date', 'venues', 'q'));
+        return view('web.book', compact('sports', 'sport', 'date', 'venues', 'q'));
     }
 
     /** Step 2: pick your time. */

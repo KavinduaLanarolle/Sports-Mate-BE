@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\CatalogController;
+use App\Http\Controllers\Api\DirectoryController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -11,6 +12,8 @@ Route::prefix('v1')->group(function () {
     Route::get('venues/{venue}', [CatalogController::class, 'venue']);
     Route::get('venues/{venue}/availability', [CatalogController::class, 'availability']);
     Route::post('bookings/quote', [BookingController::class, 'quote']);
+    Route::get('map', [DirectoryController::class, 'map']);
+    Route::post('claims', [DirectoryController::class, 'claim'])->middleware('throttle:5,1');
 
     Route::middleware('throttle:6,1')->group(function () {
         Route::post('auth/code', [AuthController::class, 'sendCode']);

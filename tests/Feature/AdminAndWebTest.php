@@ -20,6 +20,7 @@ class AdminAndWebTest extends TestCase
     public function test_public_pages_render(): void
     {
         $this->get('/')->assertOk()->assertSee('Book a court');
+        $this->get('/book')->assertOk()->assertSee('Book a court');
         $this->get('/venues/nugegoda-smash-hub')->assertOk()->assertSee('Pick your time');
         $this->get('/signin')->assertOk();
     }
