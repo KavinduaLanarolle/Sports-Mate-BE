@@ -124,3 +124,7 @@ Owners sign up at `/owners/join` (email code, no password), add their sports, nu
 Receipts are stored in the database (base64, up to 3 MB), because serverless hosts have no lasting disk.
 
 Settings: `OWNER_TRIAL_DAYS` (30), `OWNER_GRACE_DAYS` (7), `OWNER_MONTHLY_FEE` (LKR 2500), and the bank details `BANK_NAME`, `BANK_BRANCH`, `BANK_ACCOUNT_NAME`, `BANK_ACCOUNT_NUMBER`.
+
+## Live app demo on the landing page
+
+The "Try the app" section runs the real Flutter app, built for the web, inside a phone frame (full screen on phones). The build lives in `public/demo` and calls `/api/v1` on the same site. To refresh it after app changes, run `scripts/update-app-demo.sh ../Sports-Mate-FE` (needs Flutter) and commit `public/demo`.

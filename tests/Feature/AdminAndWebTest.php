@@ -21,7 +21,9 @@ class AdminAndWebTest extends TestCase
 
     public function test_public_pages_render(): void
     {
-        $this->get('/')->assertOk()->assertSee('Book a court');
+        $this->get('/')->assertOk()->assertSee('Book a court')->assertSee('/demo/index.html');
+        $this->assertFileExists(public_path('demo/index.html'));
+        $this->assertFileExists(public_path('demo/canvaskit/chromium/canvaskit.wasm'));
         $this->get('/book')->assertOk()->assertSee('Book a court');
         $this->get('/venues/nugegoda-smash-hub')->assertOk()->assertSee('Pick your time');
         $this->get('/signin')->assertOk();

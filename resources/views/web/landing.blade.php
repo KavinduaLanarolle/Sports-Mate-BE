@@ -71,6 +71,30 @@
     </div>
 </section>
 
+<section class="band try" id="try">
+    <div class="wrap split">
+        <div class="try-copy reveal">
+            <p class="eyebrow">Try the app</p>
+            <h2>Tap through it.<br><span class="muted">Right here.</span></h2>
+            <p class="lede">This is the real Sports Mate app, running live in your browser. Pick a court, choose a time and try booking. Nothing to install.</p>
+            <div class="sm-row try-actions">
+                <a class="sm-btn sm-btn-primary" href="/demo/index.html" target="_blank" rel="noopener" data-demo-open>Open the app full screen</a>
+            </div>
+            <p class="sm-help">Test mode: your sign-in code shows on screen and payments are pretend.</p>
+        </div>
+        <div class="phone reveal" aria-label="Live Sports Mate app">
+            <div class="phone-screen">
+                <iframe title="Sports Mate app" data-demo-src="/demo/index.html" loading="lazy" allow="geolocation; clipboard-write"></iframe>
+                <button class="phone-start" type="button" data-demo-start>
+                    <img src="{{ asset('brand/app-icon.svg') }}" alt="">
+                    <b>Tap to start the app</b>
+                    <span>Loads in a few seconds</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
 <section class="band words-band" data-words>
     <div class="wrap">
         <p class="words" data-words-text>Badminton. Futsal. Cricket nets. Tennis. Basketball. Every court we know of, in every town, on one map.</p>
@@ -160,6 +184,23 @@
 
 @push('scripts')
 <script src="{{ asset('js/scenes.js') }}"></script>
+<script>
+(function () {
+    var frame = document.querySelector('[data-demo-src]'), start = document.querySelector('[data-demo-start]');
+    if (!frame) return;
+    var small = window.matchMedia('(max-width: 899px)');
+    function load() { if (!frame.src) frame.src = frame.dataset.demoSrc; start.classList.add('is-loading'); start.querySelector('b').textContent = 'Starting…'; }
+    frame.addEventListener('load', function () { if (frame.src) setTimeout(function () { start.hidden = true; }, 400); });
+    start.addEventListener('click', function () {
+        // On phones the app is best full screen; on bigger screens it runs inside the frame.
+        if (small.matches) { window.location.href = frame.dataset.demoSrc; return; }
+        load();
+    });
+    if ('IntersectionObserver' in window && !small.matches) {
+        new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { load(); o.disconnect(); } }, { rootMargin: '200px' }).observe(frame);
+    }
+})();
+</script>
 <script>
 (() => {
     const el = document.getElementById('preview-map');
