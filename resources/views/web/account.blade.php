@@ -20,8 +20,7 @@
         <form method="post" action="{{ route('account.update') }}" class="sm-col">
             @csrf
             <div class="sm-field"><label for="name">Name</label><input class="sm-input" id="name" name="name" value="{{ old('name', $user->name) }}" required></div>
-            <div class="sm-field"><label for="email">Email <span class="sm-meta">(for receipts)</span></label><input class="sm-input" id="email" type="email" name="email" value="{{ old('email', $user->email) }}"></div>
-            <div class="sm-field"><label>Phone</label><div class="sm-meta">{{ $user->phone }}</div></div>
+            <div class="sm-field"><label>Email</label><div class="sm-meta">{{ $user->email }}</div></div>
             <div class="sm-row"><button class="sm-btn" type="submit">Save</button></div>
         </form>
         <form method="post" action="{{ route('logout') }}">@csrf<button class="sm-btn sm-btn-ghost" type="submit">Sign out</button></form>

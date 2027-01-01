@@ -6,20 +6,31 @@
     <div class="wrap">
         <p class="eyebrow">For court owners</p>
         <h1>Fill every<br><span class="muted">empty hour.</span></h1>
-        <p class="lede">Players across Sri Lanka already find courts on our map. Join for free and they can book and pay for yours in three taps.</p>
+        <p class="lede">Players across Sri Lanka already find courts on our map. Put yours up in five minutes and take paid bookings today. The first {{ config('sportsmate.owners.trial_days') }} days are free.</p>
+        <div class="sm-row" style="margin-top:28px;gap:14px;flex-wrap:wrap;justify-content:center">
+            <a class="sm-btn sm-btn-primary" href="{{ route('owner.join', $listing ? ['listing' => $listing->id] : []) }}">{{ $listing ? 'Claim '.$listing->name : 'Start your free trial' }}</a>
+            @auth @if (auth()->user()->venues()->exists())<a class="sm-btn" href="{{ route('owner.dashboard') }}">Open your dashboard</a>@endif @endauth
+        </div>
     </div>
 </section>
 
 <section class="band">
+    <div class="wrap">
+        <h2 style="font-size:clamp(32px,4vw,48px)">How it works</h2>
+        <div class="owner-steps">
+            <div><span>1</span><b>Sign up with your email</b><p>No password. We email you a code.</p></div>
+            <div><span>2</span><b>Add your courts</b><p>Sports, number of courts, price per hour and opening hours. That's all.</p></div>
+            <div><span>3</span><b>Take bookings</b><p>Your pin turns red on the map and players pay online before they arrive.</p></div>
+            <div><span>4</span><b>Free for {{ config('sportsmate.owners.trial_days') }} days</b><p>Then {{ lkr(config('sportsmate.owners.monthly_fee')) }} a month by bank transfer. Upload the receipt in your dashboard.</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="band soft">
     <div class="wrap split" style="align-items:start">
         <div>
-            <h2 style="font-size:clamp(32px,4vw,48px)">How joining works</h2>
-            <ul class="ticks">
-                <li>Send your details below. It takes a minute.</li>
-                <li>We call you within two working days to set up courts, hours, prices and your cancel rule.</li>
-                <li>Your pin turns red on the map and players can book straight away.</li>
-                <li>No setup fee. Bookings are paid online before players arrive.</li>
-            </ul>
+            <h2 style="font-size:clamp(28px,3.4vw,40px)">Rather talk to us first?</h2>
+            <p class="lede">Leave your number and we'll call you within two working days to set it up with you.</p>
         </div>
         <form class="form-card" method="post" action="{{ route('owners.store') }}">
             @csrf
@@ -47,7 +58,7 @@
                 <div class="sm-field full"><label for="message">Anything we should know? <span class="sm-meta">(optional)</span></label>
                     <textarea class="sm-input" id="message" name="message" maxlength="1000" placeholder="Number of courts, opening hours, best time to call">{{ old('message') }}</textarea></div>
             </div>
-            <button class="sm-btn sm-btn-primary sm-btn-block" type="submit">{{ $listing ? 'Claim this venue' : 'List my court' }}</button>
+            <button class="sm-btn sm-btn-primary sm-btn-block" type="submit">{{ $listing ? 'Claim this venue' : 'Call me' }}</button>
             <p class="sm-help" style="margin:0">We only use these details to contact you about joining Sports Mate.</p>
         </form>
     </div>

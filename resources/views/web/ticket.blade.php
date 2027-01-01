@@ -32,9 +32,11 @@
             @if ($v->lat && $v->lng)
                 <a class="sm-btn" href="https://www.google.com/maps/dir/?api=1&destination={{ $v->lat }},{{ $v->lng }}" target="_blank" rel="noopener">Directions</a>
             @endif
-            <a class="sm-btn" href="{{ route('games.index') }}">My games</a>
+            @unless ($appOnly)<a class="sm-btn" href="{{ route('games.index') }}">My games</a>@endunless
         </div>
-        @if ($b->canCancel() && $b->status !== 'pending_payment')
+        @if ($appOnly)
+            @include('partials.app-card', ['title' => 'Your ticket lives in the app.', 'text' => 'Get reminders, change or cancel, and book again in two taps. Sign in with '.auth()->user()->email.'.'])
+        @elseif ($b->canCancel() && $b->status !== 'pending_payment')
             <form method="post" action="{{ route('games.cancel', $b) }}" class="sm-card" style="max-width:360px;width:100%"
                   onsubmit="return confirm('Cancel this game? {{ lkr($b->refundIfCancelledNow()) }} goes back to your wallet.')">
                 @csrf

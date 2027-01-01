@@ -14,6 +14,8 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
 
+    protected $attributes = ['wallet_balance' => 0, 'is_admin' => false];
+
     protected $fillable = ['name', 'email', 'phone', 'password', 'is_admin', 'wallet_balance', 'phone_verified_at'];
 
     protected $hidden = ['password', 'remember_token'];
@@ -27,6 +29,11 @@ class User extends Authenticatable
             'is_admin' => 'boolean',
             'wallet_balance' => 'integer',
         ];
+    }
+
+    public function venues(): HasMany
+    {
+        return $this->hasMany(Venue::class, 'owner_id');
     }
 
     public function bookings(): HasMany

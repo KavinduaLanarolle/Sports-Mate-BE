@@ -49,7 +49,7 @@ class CatalogController extends Controller
 
     public function venue(Request $request, Venue $venue)
     {
-        abort_unless($venue->is_active, 404);
+        abort_unless($venue->isLive(), 404);
         $venue->load('courts.sport');
 
         return ['data' => Present::venue($venue, $request->float('lat') ?: null, $request->float('lng') ?: null)];
@@ -57,7 +57,7 @@ class CatalogController extends Controller
 
     public function availability(Request $request, Venue $venue)
     {
-        abort_unless($venue->is_active, 404);
+        abort_unless($venue->isLive(), 404);
         $data = $request->validate(['date' => 'nullable|date_format:Y-m-d', 'sport' => 'nullable|exists:sports,slug']);
         $date = Carbon::parse($data['date'] ?? today());
         $sport = isset($data['sport']) ? Sport::where('slug', $data['sport'])->first() : null;

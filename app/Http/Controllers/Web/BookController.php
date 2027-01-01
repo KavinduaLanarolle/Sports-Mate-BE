@@ -60,7 +60,7 @@ class BookController extends Controller
     /** Step 2: pick your time. */
     public function venue(Request $request, Venue $venue)
     {
-        abort_unless($venue->is_active, 404);
+        abort_unless($venue->isLive(), 404);
         [$sports, $sport, $date] = $this->context($request);
         $venue->load('courts.sport');
         $venueSports = $sports->whereIn('id', $venue->courts->where('is_active', true)->pluck('sport_id'))->values();
