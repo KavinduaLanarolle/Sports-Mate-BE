@@ -128,3 +128,9 @@ Settings: `OWNER_TRIAL_DAYS` (30), `OWNER_GRACE_DAYS` (7), `OWNER_MONTHLY_FEE` (
 ## Live app demo on the landing page
 
 The "Try the app" section runs the real Flutter app, built for the web, inside a phone frame (full screen on phones). The build lives in `public/demo` and calls `/api/v1` on the same site. To refresh it after app changes, run `scripts/update-app-demo.sh ../Sports-Mate-FE` (needs Flutter) and commit `public/demo`.
+
+## Home page: the island map
+
+`/` is one screen: an animated map of Sri Lanka by district (`public/js/island.js`). Tap a district to zoom in and see its areas (nearest postal town to each court, with crowded labels folded into the busier neighbour), tap an area for a street map with the courts and the visitor's location, and tap a bookable court for a week of open times (`GET /api/v1/venues/{slug}/week`) with filters for sport, court, time of day and length. The place is kept in the URL hash (`#colombo/nugegoda`), so the phone's back button zooms out.
+
+Data files in `public/data`: district shapes from svg-maps/sri-lanka (CC BY 4.0) with a fitted lat/lng projection, and postal town locations from geo-sl (MIT). Licences are next to them.

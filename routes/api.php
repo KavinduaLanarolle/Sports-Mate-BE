@@ -11,6 +11,7 @@ Route::prefix('v1')->group(function () {
     Route::get('venues', [CatalogController::class, 'venues']);
     Route::get('venues/{venue}', [CatalogController::class, 'venue']);
     Route::get('venues/{venue}/availability', [CatalogController::class, 'availability']);
+    Route::get('venues/{venue}/week', [CatalogController::class, 'week']);
     Route::post('bookings/quote', [BookingController::class, 'quote']);
     Route::get('map', [DirectoryController::class, 'map']);
     Route::post('claims', [DirectoryController::class, 'claim'])->middleware('throttle:5,1');
