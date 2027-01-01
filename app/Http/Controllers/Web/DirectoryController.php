@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Listing;
-use App\Models\Venue;
 use App\Models\VenueClaim;
 use App\Services\Directory\CourtMap;
 use Illuminate\Http\Request;
@@ -16,11 +15,12 @@ class DirectoryController extends Controller
     {
         $pins = $map->pins();
 
+        // One screen: an animated map of Sri Lanka. Pins go in the page so the map draws without a second request.
         return view('web.landing', [
-            'courtCount' => $pins->count(),
-            'partnerCount' => $pins->where('kind', 'partner')->count(),
-            'areas' => $pins->pluck('area')->filter()->unique()->count(),
-            'featured' => Venue::active()->with('courts.sport')->orderBy('name')->take(3)->get(),
+            'pins' => $pins->map(fn ($p) => array_intersect_key($p, array_flip([
+                'kind', 'id', 'name', 'area', 'lat', 'lng', 'sports', 'price_from', 'phone', 'website', 'url', 'claim_url', 'slug',
+            ])))->values(),
+            'sports' => CourtMap::SPORTS,
         ]);
     }
 

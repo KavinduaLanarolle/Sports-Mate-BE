@@ -74,7 +74,7 @@ class CourtMapTest extends TestCase
     public function test_pages_render(): void
     {
         app(OsmCourtImporter::class)->import($this->elements);
-        $this->get('/')->assertOk()->assertSee('Three taps.');
+        $this->get('/')->assertOk()->assertSee('Every court in Sri Lanka.')->assertSee('isle-pins', false);
         $this->get('/map')->assertOk()->assertSee('Shuttle Hall');
         $this->get('/map?sport=badminton')->assertOk()->assertDontSee('Kandy Futsal');
         $id = Listing::first()->id;

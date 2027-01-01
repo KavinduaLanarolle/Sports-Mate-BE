@@ -58,7 +58,7 @@ class AdminAndWebTest extends TestCase
             'free_cancel_hours' => 6, 'approval_reply_minutes' => 30, 'is_active' => 1,
         ])->assertRedirect('/admin/venues/galle-smash/edit');
         $this->actingAs($admin)->post('/admin/venues/galle-smash/courts', ['name' => 'Court 1', 'sport_id' => \App\Models\Sport::where('slug', 'badminton')->value('id'), 'price_per_hour' => 1500, 'indoor' => 1])->assertRedirect();
-        $this->get('/?sport=badminton')->assertSee('Galle Smash');
+        $this->get('/book?sport=badminton')->assertSee('Galle Smash');
     }
 
     public function test_web_checkout_and_sign_in_flow(): void
@@ -101,5 +101,15 @@ class AdminAndWebTest extends TestCase
 
         config(['sportsmate.app.only_after_booking' => false]);
         $this->get('/games')->assertOk();
+    }
+
+    public function test_week_view_api(): void
+    {
+        $r = $this->getJson('/api/v1/venues/nugegoda-smash-hub/week')->assertOk();
+        $r->assertJsonCount(7, 'days')->assertJsonPath('venue.slug', 'nugegoda-smash-hub')->assertJsonPath('days.0.date', today()->toDateString());
+        $this->assertNotEmpty($r->json('courts'));
+        $this->assertArrayHasKey('free', $r->json('days.1.slots.0'));
+        $this->getJson('/api/v1/venues/nugegoda-smash-hub/week?sport=futsal')->assertOk();
+        $this->assertFileExists(public_path('data/lk-districts.json'));
     }
 }
